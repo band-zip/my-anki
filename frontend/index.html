@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Anki - 本地记忆卡片</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-main">
+                    <h1>📚 My Anki</h1>
+                    <p class="subtitle">本地记忆卡片管理系统</p>
+                </div>
+                <a href="settings.html" class="settings-link">⚙️ 设置</a>
+            </div>
+        </header>
+        
+        <main>
+            <!-- 设置 -->
+             
+            <!-- 复习统计区域 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2>复习统计</h2>
+                </div>
+                <div id="review-stats" class="review-stats">
+                    <p>今日待复习：<span id="review-count">加载中...</span> 张</p>
+                    <a href="review.html" class="btn btn-primary" id="btn-start-review">开始复习</a>
+                </div>
+            </section>
+
+            <!-- 牌组管理区域 -->
+            <section class="section">
+                <div class="section-header">
+                    <h2>牌组管理</h2>
+                    <button id="btn-add-deck" class="btn btn-primary">+ 新建牌组</button>
+                </div>
+                
+                <div id="deck-list" class="deck-list">
+                    <!-- 牌组列表将动态加载 -->
+                </div>
+            </section>
+
+            <!-- 卡片管理区域 -->
+            <section class="section" id="card-section" style="display: none;">
+                <div class="section-header">
+                    <h2>卡片管理 - <span id="current-deck-name"></span></h2>
+                    <div>
+                        <button id="btn-back-to-decks" class="btn btn-secondary">← 返回牌组</button>
+                        <button id="btn-add-card" class="btn btn-primary">+ 新建卡片</button>
+                    </div>
+                </div>
+                
+                <div id="card-list" class="card-list">
+                    <!-- 卡片列表将动态加载 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 新建牌组模态框 -->
+    <div id="modal-deck" class="modal">
+        <div class="modal-content">
+            <h3>新建牌组</h3>
+            <form id="form-deck">
+                <div class="form-group">
+                    <label for="deck-name">牌组名称 *</label>
+                    <input type="text" id="deck-name" required placeholder="例如: 英语单词">
+                </div>
+                <div class="form-group">
+                    <label for="deck-description">描述</label>
+                    <textarea id="deck-description" rows="3" placeholder="可选的牌组描述"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-deck">取消</button>
+                    <button type="submit" class="btn btn-primary">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新建卡片模态框 -->
+    <div id="modal-card" class="modal">
+        <div class="modal-content">
+            <h3>新建卡片</h3>
+            <form id="form-card">
+                <div class="form-group">
+                    <label for="card-front">正面 *</label>
+                    <textarea id="card-front" rows="3" required placeholder="例如: apple"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="card-back">背面 *</label>
+                    <textarea id="card-back" rows="3" required placeholder="例如: 苹果"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-card">取消</button>
+                    <button type="submit" class="btn btn-primary">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/main.js"></script>
+</body>
+</html>

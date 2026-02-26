@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Anki - 设置</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #b3b6c5 0%, #1d1b1f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* 主内容区 */
+        main {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: #333;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-group input[type="number"],
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        .form-group input[type="number"]:focus,
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .input-wrapper .unit {
+            position: absolute;
+            right: 16px;
+            color: #666;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .input-wrapper input[type="number"] {
+            padding-right: 40px;
+        }
+
+        /* 复选框样式 */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* 帮助文本 */
+        .help-text {
+            font-size: 0.875rem;
+            color: #666;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* 错误信息 */
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.875rem;
+            margin-top: 6px;
+            display: none;
+            align-items: center;
+        }
+
+        .error-message.show {
+            display: flex;
+        }
+
+        .error-message::before {
+            content: "⚠️";
+            margin-right: 6px;
+        }
+
+        /* 输入框错误状态 */
+        .input-error {
+            border-color: #e74c3c !important;
+            background-color: #fdf2f2;
+        }
+
+        /* 输入框成功状态 */
+        .input-success {
+            border-color: #27ae60 !important;
+        }
+
+        /* 状态反馈 */
+        .save-status {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+        }
+
+        .save-status.show {
+            display: flex;
+        }
+
+        .save-status .status-icon {
+            margin-right: 8px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            margin-top: 20px;
+        }
+
+        /* 返回链接 */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: #666;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-top: 20px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #333;
+            text-decoration: underline;
+        }
+
+        .back-link::before {
+            content: "←";
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+
+            main {
+                padding: 20px;
+            }
+
+            .form-group input[type="number"],
+            .form-group input[type="text"] {
+                font-size: 16px; /* 避免 iOS 缩放 */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 My Anki - 设置</h1>
+            <p class="subtitle">本地记忆卡片管理系统</p>
+        </header>
+
+        <main>
+            <section class="section">
+                <div class="section-header">
+                    <h2>⚙️ 学习参数设置</h2>
+                </div>
+
+                <!-- 状态反馈 -->
+                <div class="save-status" id="save-status">
+                    <span class="status-icon">✅</span>
+                    <span class="status-text">配置已自动保存</span>
+                </div>
+
+                <!-- 每日新卡片上限 -->
+                <div class="form-group">
+                    <label for="daily-new-cards">每日新卡片上限</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="daily-new-cards" min="0" max="999" value="20">
+                        <span class="unit">张</span>
+                    </div>
+                    <div class="help-text">每天最多学习多少张新卡片（设为 0 表示仅复习模式）</div>
+                    <div class="error-message" id="daily-new-cards-error"></div>
+                </div>
+
+                <!-- 学习步骤 -->
+                <div class="form-group">
+                    <label for="learning-steps">学习步骤</label>
+                    <input type="text" id="learning-steps" value="1,10" placeholder="1,10">
+                    <div class="help-text">格式：用逗号分隔分钟数，如：1,10（新卡片答错后的重学间隔）</div>
+                    <div class="error-message" id="learning-steps-error"></div>
+                </div>
+
+                <!-- 会话内重试开关 -->
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="retry-again" checked>
+                        会话内重试忘记的卡片
+                    </label>
+                    <div class="help-text">点击"忘记"后，在本次复习结束前再次显示该卡片</div>
+                </div>
+
+                <!-- 重置按钮 -->
+                <button class="btn btn-secondary btn-reset" id="btn-reset">
+                    恢复默认设置
+                </button>
+
+                <!-- 返回链接 -->
+                <a href="index.html" class="back-link">返回主页</a>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 默认配置
+        const DEFAULT_SETTINGS = {
+            dailyNewCards: 20,
+            learningSteps: "1,10",
+            retryAgainInSession: true
+        };
+
+        // DOM 元素
+        const dailyNewCardsInput = document.getElementById('daily-new-cards');
+        const learningStepsInput = document.getElementById('learning-steps');
+        const retryAgainInput = document.getElementById('retry-again');
+        const saveStatus = document.getElementById('save-status');
+        const resetBtn = document.getElementById('btn-reset');
+
+        // 错误信息元素
+        const dailyNewCardsError = document.getElementById('daily-new-cards-error');
+        const learningStepsError = document.getElementById('learning-steps-error');
+
+        // 防抖函数
+        function debounce(func, delay) {
+            let timeoutId;
+            return function(...args) {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => func.apply(this, args), delay);
+            };
+        }
+
+        // 加载配置
+        function loadSettings() {
+            try {
+                const stored = localStorage.getItem('anki_settings');
+                if (!stored) return DEFAULT_SETTINGS;
+                
+                const parsed = JSON.parse(stored);
+                return { ...DEFAULT_SETTINGS, ...parsed };
+            } catch (error) {
+                console.warn('配置加载失败，使用默认配置:', error);
+                return DEFAULT_SETTINGS;
+            }
+        }
+
+        // 保存配置
+        function saveSettings(settings) {
+            try {
+                const jsonString = JSON.stringify(settings);
+                localStorage.setItem('anki_settings', jsonString);
+                showSaveStatus('配置已自动保存', 'success');
+                return { success: true };
+            } catch (error) {
+                console.error('配置保存失败:', error);
+                showSaveStatus('配置保存失败', 'error');
+                return { success: false, error: error.message };
+            }
+        }
+
+        // 显示保存状态
+        function showSaveStatus(message, type = 'success') {
+            const statusText = saveStatus.querySelector('.status-text');
+            const statusIcon = saveStatus.querySelector('.status-icon');
+            
+            statusText.textContent = message;
+            statusIcon.textContent = type === 'success' ? '✅' : '❌';
+            
+            saveStatus.className = 'save-status show';
+            saveStatus.style.background = type === 'success' ? '#d4edda' : '#f8d7da';
+            saveStatus.style.borderColor = type === 'success' ? '#c3e6cb' : '#f5c6cb';
+            saveStatus.style.color = type === 'success' ? '#155724' : '#721c24';
+            
+            setTimeout(() => {
+                saveStatus.classList.remove('show');
+            }, 3000);
+        }
+
+        // 显示错误信息
+        function showError(element, message) {
+            const errorElement = document.getElementById(element.id + '-error');
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.classList.add('show');
+                element.classList.add('input-error');
+                element.classList.remove('input-success');
+            }
+        }
+
+        // 清除错误信息
+        function clearError(element) {
+            const errorElement = document.getElementById(element.id + '-error');
+            if (errorElement) {
+                errorElement.classList.remove('show');
+                element.classList.remove('input-error');
+                element.classList.add('input-success');
+            }
+        }
+
+        // 校验每日新卡片上限
+        function validateDailyNewCards(value) {
+            const num = parseInt(value, 10);
+            
+            if (isNaN(num)) {
+                return { valid: false, error: "请输入有效数字", corrected: 20 };
+            }
+            if (num < 0) {
+                return { valid: false, error: "数值不能小于 0", corrected: 0 };
+            }
+            if (num > 999) {
+                return { valid: false, error: "数值不能大于 999", corrected: 999 };
+            }
+            
+            return { valid: true, value: num };
+        }
+
+        // 校验学习步骤
+        function validateLearningSteps(value) {
+            const cleaned = value.trim();
+            if (!cleaned) {
+                return { valid: false, error: "不能为空", corrected: "1,10" };
+            }
+            
+            const parts = cleaned.split(',').map(s => s.trim());
+            const steps = [];
+            const errors = [];
+            
+            for (let i = 0; i < parts.length && steps.length < 5; i++) {
+                const num = parseInt(parts[i], 10);
+                if (isNaN(num)) {
+                    errors.push(`"${parts[i]}" 不是有效数字`);
+                    continue;
+                }
+                
+                const corrected = Math.max(1, Math.min(1440, num));
+                steps.push(corrected);
+                
+                if (corrected !== num) {
+                    errors.push(`${num} 已修正为 ${corrected}（范围：1-1440 分钟）`);
+                }
+            }
+            
+            if (steps.length === 0) {
+                return { valid: false, error: "请输入至少一个有效步骤", corrected: "1,10" };
+            }
+            
+            const result = steps.join(',');
+            if (errors.length > 0) {
+                return { valid: false, error: errors.join('；'), corrected: result };
+            }
+            
+            return { valid: true, value: result };
+        }
+
+        // 防抖校验函数
+        const debouncedValidateDaily = debounce((value) => {
+            const result = validateDailyNewCards(value);
+            if (result.valid) {
+                clearError(dailyNewCardsInput);
+                updateSetting('dailyNewCards', result.value);
+            } else {
+                showError(dailyNewCardsInput, result.error);
+                if (result.corrected !== undefined) {
+                    setTimeout(() => {
+                        dailyNewCardsInput.value = result.corrected;
+                        clearError(dailyNewCardsInput);
+                        updateSetting('dailyNewCards', result.corrected);
+                    }, 2000);
+                }
+            }
+        }, 300);
+
+        const debouncedValidateSteps = debounce((value) => {
+            const result = validateLearningSteps(value);
+            if (result.valid) {
+                clearError(learningStepsInput);
+                updateSetting('learningSteps', result.value);
+            } else {
+                showError(learningStepsInput, result.error);
+                if (result.corrected !== undefined) {
+                    setTimeout(() => {
+                        learningStepsInput.value = result.corrected;
+                        clearError(learningStepsInput);
+                        updateSetting('learningSteps', result.corrected);
+                    }, 2000);
+                }
+            }
+        }, 300);
+
+        // 更新单个配置项
+        function updateSetting(key, value) {
+            const settings = loadSettings();
+            settings[key] = value;
+            saveSettings(settings);
+        }
+
+        // 初始化页面
+        function initializePage() {
+            const settings = loadSettings();
+            
+            dailyNewCardsInput.value = settings.dailyNewCards;
+            learningStepsInput.value = settings.learningSteps;
+            retryAgainInput.checked = settings.retryAgainInSession;
+        }
+
+        // 重置为默认设置
+        function resetToDefaults() {
+            if (confirm('确定要恢复所有设置为默认值吗？')) {
+                saveSettings(DEFAULT_SETTINGS);
+                location.reload();
+            }
+        }
+
+        // 事件监听器
+        dailyNewCardsInput.addEventListener('input', (e) => {
+            debouncedValidateDaily(e.target.value);
+        });
+
+        dailyNewCardsInput.addEventListener('blur', (e) => {
+            const result = validateDailyNewCards(e.target.value);
+            if (result.valid) {
+                clearError(dailyNewCardsInput);
+                updateSetting('dailyNewCards', result.value);
+            }
+        });
+
+        learningStepsInput.addEventListener('input', (e) => {
+            debouncedValidateSteps(e.target.value);
+        });
+
+        learningStepsInput.addEventListener('blur', (e) => {
+            const result = validateLearningSteps(e.target.value);
+            if (result.valid) {
+                clearError(learningStepsInput);
+                updateSetting('learningSteps', result.value);
+            }
+        });
+
+        retryAgainInput.addEventListener('change', (e) => {
+            updateSetting('retryAgainInSession', e.target.checked);
+        });
+
+        resetBtn.addEventListener('click', resetToDefaults);
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>复习卡片 - My Anki</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .review-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .card-front {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            width: 100%;
+        }
+
+        .card-back {
+            color: #34495e;
+            border-top: 2px solid #e0e0e0;
+            padding-top: 20px;
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .show-answer-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: background 0.3s;
+        }
+
+        .show-answer-btn:hover {
+            background: #5568d3;
+        }
+
+        .rating-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .rating-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 500;
+        }
+
+        .rating-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .rating-btn:active {
+            transform: translateY(0);
+        }
+
+        .rating-again {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .rating-hard {
+            background: #f39c12;
+            color: white;
+        }
+
+        .rating-good {
+            background: #27ae60;
+            color: white;
+        }
+
+        .rating-easy {
+            background: #3498db;
+            color: white;
+        }
+
+        .complete-message {
+            font-size: 1.5rem;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="review-container">
+        <h1>📖 复习卡片</h1>
+        
+        <div id="card-view">
+            <div class="card">
+                <div id="card-front" class="card-front"></div>
+                <div id="card-back" class="card-back hidden"></div>
+            </div>
+            
+            <button id="show-answer-btn" class="show-answer-btn">显示答案</button>
+            
+            <div id="rating-buttons" class="rating-buttons hidden">
+                <button class="rating-btn rating-again" data-rating="0">❌ 重来</button>
+                <button class="rating-btn rating-hard" data-rating="1">😓 困难</button>
+                <button class="rating-btn rating-good" data-rating="2">✅ 良好</button>
+                <button class="rating-btn rating-easy" data-rating="3">😊 简单</button>
+            </div>
+        </div>
+        
+        <div id="complete-view" class="hidden">
+            <div class="complete-message">🎉 复习完成！</div>
+            <p>所有卡片都已复习完毕</p>
+            <a href="/" class="back-link">← 返回主页</a>
+        </div>
+    </div>
+
+    <script>
+        // 配置管理
+        const defaultConfig = {
+            dailyNewCards: 20,
+            learningSteps: "1,10",
+            retryAgainInSession: true
+        };
+
+        // 读取并锁定当前会话配置
+        const config = JSON.parse(localStorage.getItem('anki_settings') || JSON.stringify(defaultConfig));
+        
+        // 会话配置锁定（避免复习过程中配置变更影响当前会话）
+        window.sessionSettings = {
+            dailyNewCards: config.dailyNewCards,
+            learningSteps: parselearningSteps(config.learningSteps),
+            retryAgainInSession: config.retryAgainInSession
+        };
+
+        console.log('复习会话配置已锁定:', window.sessionSettings);
+
+        // 解析学习步骤字符串为数组
+        function parselearningSteps(stepsString) {
+            return stepsString.split(',')
+                .map(s => parseInt(s.trim(), 10))
+                .filter(n => !isNaN(n) && n >= 1 && n <= 1440);
+        }
+
+        // 本地复习队列（当前会话用），从 /api/review/cards 初始化
+        let reviewQueue = [];
+        let retryQueue = []; // Again 卡片重试队列
+        let answerShown = false;
+
+        // DOM 元素
+        const cardView = document.getElementById('card-view');
+        const completeView = document.getElementById('complete-view');
+        const cardFront = document.getElementById('card-front');
+        const cardBack = document.getElementById('card-back');
+        const showAnswerBtn = document.getElementById('show-answer-btn');
+        const ratingButtons = document.getElementById('rating-buttons');
+
+        // 页面加载时获取待复习卡片，初始化本地复习队列
+        async function loadCards() {
+            try {
+                const response = await fetch('/api/review/cards');
+                if (!response.ok) {
+                    throw new Error('获取卡片失败');
+                }
+                let allCards = await response.json();
+                
+                // 应用每日新卡片上限配置
+                reviewQueue = applyDailyNewCardsLimit(allCards);
+                
+                if (reviewQueue.length === 0) {
+                    showComplete();
+                } else {
+                    showCard();
+                }
+            } catch (error) {
+                console.error('加载卡片失败:', error);
+                alert('加载卡片失败，请刷新页面重试');
+            }
+        }
+
+        // 应用每日新卡片上限配置
+        function applyDailyNewCardsLimit(allCards) {
+            const dailyLimit = window.sessionSettings.dailyNewCards;
+            
+            // 分离到期卡片和新卡片
+            const dueCards = allCards.filter(card => card.type !== 'new');
+            const newCards = allCards.filter(card => card.type === 'new');
+            
+            // 计算新卡片配额
+            const newCardQuota = Math.max(0, dailyLimit - dueCards.length);
+            
+            // 限制新卡片数量
+            const limitedNewCards = newCards.slice(0, newCardQuota);
+            
+            console.log(`配置应用: 每日新卡片上限=${dailyLimit}, 到期卡片=${dueCards.length}, 新卡片配额=${newCardQuota}, 实际新卡片=${limitedNewCards.length}`);
+            
+            return [...dueCards, ...limitedNewCards];
+        }
+
+        // 显示当前队首卡片
+        function showCard() {
+            // 如果主队列为空但有重试队列，切换到重试队列
+            if (reviewQueue.length === 0 && retryQueue.length > 0) {
+                reviewQueue = [...retryQueue];
+                retryQueue = [];
+                console.log('切换到重试队列，剩余卡片:', reviewQueue.length);
+            }
+
+            if (reviewQueue.length === 0) {
+                showComplete();
+                return;
+            }
+
+            const card = reviewQueue[0];
+            cardFront.textContent = card.front;
+            cardBack.textContent = card.back;
+            cardBack.classList.add('hidden');
+            ratingButtons.classList.add('hidden');
+            showAnswerBtn.classList.remove('hidden');
+            answerShown = false;
+        }
+
+        // 显示答案
+        function showAnswer() {
+            cardBack.classList.remove('hidden');
+            ratingButtons.classList.remove('hidden');
+            showAnswerBtn.classList.add('hidden');
+            answerShown = true;
+        }
+
+        // 评分卡片
+        async function gradeCard(rating) {
+            if (!answerShown) return;
+            if (reviewQueue.length === 0) {
+                showComplete();
+                return;
+            }
+
+            const card = reviewQueue[0];
+            
+            try {
+                const response = await fetch('/api/review/grade', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        card_id: card.id,
+                        rating: rating
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('评分失败');
+                }
+
+                const updatedCard = await response.json();
+
+                // 从队首移除当前卡片
+                reviewQueue.shift();
+
+                // 应用会话内重试配置
+                if (rating === 0 && window.sessionSettings.retryAgainInSession) {
+                    retryQueue.push(updatedCard);
+                    console.log('Again 卡片已加入重试队列，重试队列长度:', retryQueue.length);
+                }
+
+                // 仅当队列真正为空时，才显示“复习完成”
+                if (reviewQueue.length === 0) {
+                    showComplete();
+                } else {
+                    showCard();
+                }
+            } catch (error) {
+                console.error('评分失败:', error);
+                alert('评分失败，请重试');
+            }
+        }
+
+        // 显示完成页面
+        function showComplete() {
+            cardView.classList.add('hidden');
+            completeView.classList.remove('hidden');
+            
+            // 显示会话统计
+            console.log('复习会话完成');
+            console.log('- 主队列剩余:', reviewQueue.length);
+            console.log('- 重试队列剩余:', retryQueue.length);
+        }
+
+        // 事件监听
+        showAnswerBtn.addEventListener('click', showAnswer);
+
+        ratingButtons.querySelectorAll('.rating-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const rating = parseInt(e.target.dataset.rating);
+                gradeCard(rating);
+            });
+        });
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', loadCards);
+    </script>
+</body>
+</html>

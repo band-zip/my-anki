@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+
+.kiro
+.vscode
+.claude
+
+SRS*.md
+
+# 环境
+.venv
+
+
