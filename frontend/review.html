@@ -1,8 +1,12 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <!-- <title>复习卡片 - My Anki (v2.0)</title> -->
     <title>复习卡片 - My Anki</title>
     <style>
         * {
@@ -183,6 +187,13 @@
     </div>
 
     <script>
+        // 解析学习步骤字符串为数组（需要先定义）
+        function parselearningSteps(stepsString) {
+            return stepsString.split(',')
+                .map(s => parseInt(s.trim(), 10))
+                .filter(n => !isNaN(n) && n >= 1 && n <= 1440);
+        }
+
         // 配置管理
         const defaultConfig = {
             dailyNewCards: 20,
@@ -200,14 +211,8 @@
             retryAgainInSession: config.retryAgainInSession
         };
 
-        console.log('复习会话配置已锁定:', window.sessionSettings);
-
-        // 解析学习步骤字符串为数组
-        function parselearningSteps(stepsString) {
-            return stepsString.split(',')
-                .map(s => parseInt(s.trim(), 10))
-                .filter(n => !isNaN(n) && n >= 1 && n <= 1440);
-        }
+        console.log('🔧 复习会话配置已锁定:', window.sessionSettings);
+        console.log('🔧 retryAgainInSession =', window.sessionSettings.retryAgainInSession);
 
         // 本地复习队列（当前会话用），从 /api/review/cards 初始化
         let reviewQueue = [];
@@ -297,6 +302,9 @@
 
         // 评分卡片
         async function gradeCard(rating) {
+            console.log('🎯 gradeCard 被调用, rating =', rating);
+            console.log('🎯 retryAgainInSession =', window.sessionSettings.retryAgainInSession);
+            
             if (!answerShown) return;
             if (reviewQueue.length === 0) {
                 showComplete();
@@ -323,21 +331,21 @@
 
                 const updatedCard = await response.json();
 
-                // 从队首移除当前卡片
-                reviewQueue.shift();
-
-                // 应用会话内重试配置
+                // 如果点击 Again 且启用会话内重试，则将卡片加入队列末尾
                 if (rating === 0 && window.sessionSettings.retryAgainInSession) {
-                    retryQueue.push(updatedCard);
-                    console.log('Again 卡片已加入重试队列，重试队列长度:', retryQueue.length);
+                    // 不移除卡片，而是移到队列末尾
+                    const card = reviewQueue.shift();
+                    reviewQueue.push(card);
+                    console.log('🔄 Again 卡片已移到队列末尾，队列长度:', reviewQueue.length);
+                    // alert('卡片已加入队列末尾，稍后会再次出现');
+                } else {
+                    // 其他评分：正常移除卡片
+                    reviewQueue.shift();
+                    console.log('✅ 卡片已移除，评分:', rating);
                 }
 
-                // 仅当队列真正为空时，才显示“复习完成”
-                if (reviewQueue.length === 0) {
-                    showComplete();
-                } else {
-                    showCard();
-                }
+                // 总是调用 showCard()，让它处理队列切换和完成逻辑
+                showCard();
             } catch (error) {
                 console.error('评分失败:', error);
                 alert('评分失败，请重试');
